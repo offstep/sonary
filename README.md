@@ -26,7 +26,7 @@ The `src/` directory contains the first reusable TypeScript service layer:
 - `services/profile.ts`: read and update the signed-in user's profile.
 - `services/music.ts`: track search, track detail and new-release catalogue queries.
 - `services/library.ts`: playlists, playlist tracks and favorites.
-- `services/listening.ts`: listening-history writes and history retrieval.
+- `services/listening.ts`: listening-history writes and history retrieval.\n- `services/audio-settings.ts`: persistent audio preferences and output-control preferences.\n- `services/devices.ts`: register, heartbeat, list and remove SONARY app installations.\n- `services/dj.ts`: save and retrieve autonomous DJ sessions and their track sequences.\n- `services/studio.ts`: create, save, list and delete Studio projects.\n- `services/play.ts`: save and retrieve PLAY game scores.
 - `player/engine.ts`: app-wide playback engine with queue, play/pause, next/previous, seek, shuffle, repeat, volume, speed and lock-screen metadata.
 - `player/useSonaryPlayer.ts`: React hook for mini-player and full-player screens.
 - `player/types.ts`: shared track and playback state types.
@@ -65,4 +65,4 @@ The initial migration is in `supabase/migrations/`. It creates 15 application ta
 
 ## Current scope
 
-The database, first client-side service layer and first playback-engine layer are in place. The player engine is wired to `expo-audio`, but still needs to be compiled and tested in a real Expo app on Android and iOS. Provider integrations, recommendation/DJ intelligence, Studio processing and PLAY game logic remain separate milestones.
+The database, reusable client service layer and first playback-engine layer are in place. The player engine is wired to `expo-audio`, but still needs to be compiled and tested in a real Expo app on Android and iOS. Provider integrations, recommendation/DJ intelligence, Studio audio processing and PLAY game logic remain separate milestones. Audio-output routing and Bluetooth accessory telemetry are native OS responsibilities: the backend stores user preferences and SONARY app-device registrations, not invented battery or signal readings from headphones.
