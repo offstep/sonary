@@ -6,3 +6,8 @@ export * from './services/library';
 export * from './services/listening';
 export * from './player';
 export * from './player/useSonaryPlayer';
+export * from './services/audio-settings';
+export * from './services/devices';
+export * from './services/dj';
+export * from './services/studio';
+export * from './services/play';
