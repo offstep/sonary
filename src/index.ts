@@ -11,3 +11,4 @@ export * from './services/devices';
 export * from './services/dj';
 export * from './services/studio';
 export * from './services/play';
+export * from './services/recommendations';
