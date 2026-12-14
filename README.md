@@ -13,7 +13,7 @@ Backend foundation and mobile data layer for SONARY, an independent intelligent 
 
 - Supabase Auth for identity, password sign-in, password reset and persistent sessions.
 - PostgreSQL for catalogue metadata, profiles, playlists, favorites, listening history, preferences, AI recommendations, DJ sessions, Studio projects and PLAY scores.
-- React Native / Expo client integration.
+- React Native / Expo client integration with `expo-audio` for playback.
 - Supabase Storage for permitted user assets (not the private offline audio library).
 - Supabase Edge Functions for future privileged integrations and AI orchestration.
 
@@ -27,6 +27,9 @@ The `src/` directory contains the first reusable TypeScript service layer:
 - `services/music.ts`: track search, track detail and new-release catalogue queries.
 - `services/library.ts`: playlists, playlist tracks and favorites.
 - `services/listening.ts`: listening-history writes and history retrieval.
+- `player/engine.ts`: app-wide playback engine with queue, play/pause, next/previous, seek, shuffle, repeat, volume, speed and lock-screen metadata.
+- `player/useSonaryPlayer.ts`: React hook for mini-player and full-player screens.
+- `player/types.ts`: shared track and playback state types.
 
 Import the public API from `src/index.ts`.
 
@@ -35,11 +38,11 @@ Import the public API from `src/index.ts`.
 Install these runtime dependencies in the Expo application:
 
 ```bash
-npx expo install expo-secure-store react-native-url-polyfill
+npx expo install expo-secure-store react-native-url-polyfill expo-audio
 npm install @supabase/supabase-js
 ```
 
-Copy `.env.example` to `.env` and set the project's publishable key:
+Enable background playback in the Expo config plugin (see `app.json.example`), then copy `.env.example` to `.env` and set the project's publishable key:
 
 ```env
 EXPO_PUBLIC_SUPABASE_URL=https://umffmishxoiqxqvinlyp.supabase.co
@@ -62,4 +65,4 @@ The initial migration is in `supabase/migrations/`. It creates 15 application ta
 
 ## Current scope
 
-The database and first client-side service layer are in place. The actual playback engine, provider integrations, recommendation/DJ intelligence, Studio processing and PLAY game logic are separate implementation milestones; they are not claimed as completed by these service modules.
+The database, first client-side service layer and first playback-engine layer are in place. The player engine is wired to `expo-audio`, but still needs to be compiled and tested in a real Expo app on Android and iOS. Provider integrations, recommendation/DJ intelligence, Studio processing and PLAY game logic remain separate milestones.
