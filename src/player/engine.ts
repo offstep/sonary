@@ -243,9 +243,10 @@ class SonaryPlayerEngine {
     const index = this.state.queue.findIndex((track) => track.id === trackId);
     if (index < 0) return;
     const queue = this.state.queue.filter((track) => track.id !== trackId);
-    let currentIndex = this.state.currentIndex;
-    if (index < currentIndex) currentIndex -= 1;
-    if (index === currentIndex) {
+    const playingIndex = this.state.currentIndex;
+    let currentIndex = playingIndex;
+    if (index < playingIndex) currentIndex -= 1;
+    if (index === playingIndex) {
       this.update({ queue, currentIndex: -1, currentTrack: null });
       this.player.pause();
       this.player.replace(null);
