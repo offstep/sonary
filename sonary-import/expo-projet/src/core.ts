@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { api, Catalog, Device, ApiTrack } from './services/api';
 import * as audio from './services/audio';
 import { currentUser, subscribeAuth } from './services/auth';
-import { loadPersonalData, persistFavorite } from './services/personal-data';
+import { loadPersonalData, persistFavorite, persistPlaylistTrack } from './services/personal-data';
 
 export const C = { bg: '#24494b', card: '#ffffff22', line: '#ffffff40', text: '#FFFFFF', dim: '#dce7e5', violet: '#2f8f86', blue: '#bfeee5', red: '#ffd0d0' };
 export type { Device };
@@ -13,10 +13,9 @@ export let TRACKS: Track[] = [];
 export let CATALOG: Catalog = { tracks: [] };
 export const byId = (id: string) => TRACKS.find(x => x.id === id)!;
 export const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-export const score = (d: Device) => (d.on && d.latency != null ? Math.max(0, Math.round(100 - d.latency / 10 - (d.drops ?? 0) * 12 - (d.signal == null ? 0 : (100 - d.signal) * 0.3))) : null); // estimation Sonary, pas une mesure officielle
+export const score = (d: Device) => (d.on && d.latency != null ? Math.max(0, Math.round(100 - d.latency / 10 - (d.drops ?? 0) * 12 - (d.signal == null ? 0 : (100 - d.signal) * 0.3))) : null);
 
 export const searcher = { search: (query: string) => api.searchTracks(query) };
-// La reconnaissance audio reste désactivée tant qu'un fournisseur dédié n'est pas configuré.
 export const recognizer = { async recognize() { return null; } };
 
 type Dl = { progress: number; error?: boolean };
@@ -49,10 +48,13 @@ export const useStore = create<State>((set, get) => ({
         if (s.volume !== p.volume) audio.setVolume(s.volume);
       });
       const first = devices.find(d => d.on);
-      set({ ready: true, userId: user?.id ?? null, favorites: personal.favorites, history: personal.history, devices, outId: first?.id ?? null, volume: first?.vol ?? 0.7, current: c.daily ?? TRACKS[0]?.id ?? '', queue: TRACKS.map(t => t.id) });
+      set({ ready: true, userId: user?.id ?? null, favorites: personal.favorites, history: personal.history, playlist: personal.playlist, devices, outId: first?.id ?? null, volume: first?.vol ?? 0.7, current: c.daily ?? TRACKS[0]?.id ?? '', queue: TRACKS.map(t => t.id) });
     } catch { set({ initError: true }); }
   },
-  reloadPersonal: async () => { const personal = await loadPersonalData(); set({ favorites: personal.favorites, history: personal.history }); },
+  reloadPersonal: async () => {
+    const personal = await loadPersonalData();
+    set({ favorites: personal.favorites, history: personal.history, playlist: personal.playlist });
+  },
   set: p => set(p),
   play: id => {
     if (!TRACKS.some(track => track.id === id)) return;
@@ -74,16 +76,18 @@ export const useStore = create<State>((set, get) => ({
   },
   toggle: (k, id) => {
     const state = get();
-    const exists = state[k].includes(id);
     if (k === 'favorites' && !state.userId) return;
-    set({ [k]: exists ? state[k].filter(x => x !== id) : [...state[k], id] } as Partial<State>);
-    if (k === 'favorites') persistFavorite(id, !exists).catch(() => set({ favorites: state.favorites }));
+    if (k === 'playlist' && !state.userId) return;
+    const exists = state[k].includes(id);
+    const next = exists ? state[k].filter(x => x !== id) : [...state[k], id];
+    set({ [k]: next } as Partial<State>);
+    const persist = k === 'favorites' ? persistFavorite(id, !exists) : persistPlaylistTrack(id, !exists);
+    persist.catch(() => set({ [k]: state[k] } as Partial<State>));
   },
   download: id => { if (byId(id).downloadable !== false) set(s => ({ downloads: { ...s.downloads, [id]: { progress: 0, error: true } } })); },
   remove: id => set(s => { const d = { ...s.downloads }; delete d[id]; return { downloads: d }; }),
   tick: () => {
     const s = get();
     set({ downloads: Object.fromEntries(Object.entries(s.downloads).map(([k, d]) => [k, d.error ? d : { progress: Math.min(1, d.progress + 0.08) }])) });
-    // Never simulate elapsed listening time: progress advances only from a real audio source.
   },
 }));
