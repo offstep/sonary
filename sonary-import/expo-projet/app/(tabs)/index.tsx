@@ -1,11 +1,14 @@
-import { Text, Pressable, ScrollView } from 'react-native';
-import { CATALOG, Track, byId, useStore } from '../../src/core';
+import { View, Text, Pressable, ScrollView } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { C, CATALOG, Track, byId, useStore } from '../../src/core';
 import { Screen, Cover, Row, s } from '../../src/ui';
 
 const pick = (ids?: string[]) => (ids ?? []).map(byId).filter(Boolean) as Track[];
 
 const Shelf = ({ title, tracks }: { title: string; tracks: Track[] }) => {
   const play = useStore(x => x.play);
+  if (!tracks.length) return null;
   return (
     <>
       <Text style={s.h2}>{title}</Text>
@@ -22,14 +25,26 @@ export default function Home() {
   return (
     <Screen title="Bonsoir">
       <Text style={s.dim}>100 % rap français</Text>
-      {CATALOG.tracks.length === 0 && <Text style={s.dim}>Le catalogue SONARY est connecté, mais aucun morceau n’a encore été ajouté à la base. Les titres apparaîtront ici dès leur import.</Text>}
-      <Pressable style={[s.card, s.row]} onPress={() => router.push('/search')}><Ionicons name="search" size={18} color={C.dim} /><Text style={s.dim}>Titre, artiste ou album</Text></Pressable>
-      {daily && <Pressable style={[s.card, s.row]} onPress={() => useStore.getState().play(daily.id)}><Cover track={daily} size={64} /><View style={{ flex: 1 }}><Text style={s.dim}>Le son du jour</Text><Text style={s.h2}>{daily.title}</Text><Text style={s.dim}>{daily.artist}</Text></View></Pressable>}
-      {recent.length > 0 && <Shelf title="Récemment écoutés" tracks={recent.map(byId)} />}
+      {CATALOG.tracks.length === 0 && <Text style={s.dim}>Le catalogue en ligne est vide pour le moment. Importez vos fichiers audio depuis votre téléphone pour commencer à écouter.</Text>}
+      <Pressable style={[s.card, s.row]} onPress={() => router.push('/search')}>
+        <Ionicons name="search" size={18} color={C.dim} />
+        <Text style={s.dim}>Titre, artiste ou album</Text>
+      </Pressable>
+      {daily && <Pressable style={[s.card, s.row]} onPress={() => useStore.getState().play(daily.id)}>
+        <Cover track={daily} size={64} />
+        <View style={{ flex: 1 }}>
+          <Text style={s.dim}>Le son du jour</Text>
+          <Text style={s.h2}>{daily.title}</Text>
+          <Text style={s.dim}>{daily.artist}</Text>
+        </View>
+      </Pressable>}
+      {recent.length > 0 && <Shelf title="Récemment écoutés" tracks={recent.map(byId).filter(Boolean)} />}
       <Shelf title="Albums recommandés" tracks={pick(CATALOG.recommended)} />
-      <Pressable style={[s.card, s.row]} onPress={() => router.push('/downloads')}><Ionicons name="download-outline" size={22} color={C.blue} /><Text style={s.text}>Mes téléchargements</Text></Pressable>
       <Text style={s.h2}>Tendances</Text>
       {pick(CATALOG.trending).map(t => <Row key={t.id} track={t} />)}
+      {CATALOG.tracks.length === 0 && <Pressable style={s.card} onPress={() => router.push('/library')}>
+        <Text style={s.text}>Importer des musiques</Text>
+      </Pressable>}
     </Screen>
   );
 }
