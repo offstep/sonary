@@ -24,6 +24,7 @@ export default function Home() {
   return (
     <Screen title="Bonsoir">
       <Text style={s.dim}>100 % rap français</Text>
+      {CATALOG.tracks.length === 0 && <Text style={s.dim}>Le catalogue SONARY est connecté, mais aucun morceau n’a encore été ajouté à la base. Les titres apparaîtront ici dès leur import.</Text>}
       <Pressable style={[s.card, s.row]} onPress={() => router.push('/search')}><Ionicons name="search" size={18} color={C.dim} /><Text style={s.dim}>Titre, artiste ou album</Text></Pressable>
       <Pressable accessibilityLabel="Reconnaître une musique" onPress={() => router.push('/recognition')} style={{ alignSelf: 'center', padding: 16, borderRadius: 90, borderWidth: 1, borderColor: C.line }}>
         <View style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="pulse" size={52} color="#0d3335" /></View>
