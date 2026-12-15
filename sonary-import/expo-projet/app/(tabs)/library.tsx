@@ -25,7 +25,7 @@ export default function Library() {
       if (result.tracks.length) {
         const combined = [...result.tracks, ...TRACKS];
         TRACKS.splice(0, TRACKS.length, ...combined);
-        CATALOG = { ...CATALOG, tracks: TRACKS };
+        CATALOG.tracks = TRACKS;
         useStore.getState().set({ queue: TRACKS.map(t => t.id) });
       }
       const messages = [];
