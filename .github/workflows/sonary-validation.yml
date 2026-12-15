@@ -1,0 +1,35 @@
+name: Validate SONARY frontend
+
+on:
+  pull_request:
+    paths:
+      - "sonary-import/expo-projet/**"
+      - ".github/workflows/sonary-validation.yml"
+  push:
+    branches-ignore: [main]
+    paths:
+      - "sonary-import/expo-projet/**"
+      - ".github/workflows/sonary-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sonary-import/expo-projet
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://umffmishxoiqxqvinlyp.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sonary-import/expo-projet/package-lock.json
+      - run: npm install --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npx expo export --platform android
