@@ -37,7 +37,7 @@ export function Row({ track }: { track: Track }) {
       <View style={{ flex: 1 }}>
         <Text style={s.text} numberOfLines={1}>{track.title}</Text>
         <Text style={s.dim}>{track.artist}, {fmt(track.duration)}</Text>
-        <Text style={[s.dim, { fontSize: 11, color: C.blue }]}>{track.local ? 'Fichier local' : downloads[track.id]?.progress === 1 ? 'Téléchargé' : 'En ligne'}</Text>
+        <Text style={[s.dim, { fontSize: 11, color: C.blue }]}>{track.local ? 'Fichier local' : downloads[track.id]?.progress === 1 ? 'Téléchargé' : track.sourceAvailable ? 'Source audio configurée' : 'Source audio à configurer'}</Text>
       </View>
       <Icon name="ellipsis-horizontal" label={`Actions pour ${track.title}`} onPress={() => set({ menu: track.id })} />
     </Pressable>
