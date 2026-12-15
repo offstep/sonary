@@ -95,7 +95,10 @@ export const useStore = create<State>((set, get) => ({
       set({ ready: true, initError: true, current: TRACKS[0]?.id ?? '', queue: TRACKS.map(t => t.id) });
     }
   },
-  set: p => {\n    if (p.playing === true && get().playbackError) return;\n    set(p);\n  },
+  set: p => {
+    if (p.playing === true && get().playbackError) return;
+    set(p);
+  },
   play: id => {
     const track = TRACKS.find(t => t.id === id);
     if (!track) return;
