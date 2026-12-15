@@ -10,17 +10,15 @@ export const initAudio = (cb: typeof notify) => {
   return setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => {});
 };
 
-/** Retourne true si un vrai fichier est chargé, false si la lecture doit être simulée. */
-export async function load(t: { id: string; title: string; artist: string; album: string }): Promise<boolean> {
+export async function load(t: { id: string; title: string; artist: string; album: string; localUri?: string }): Promise<boolean> {
   try {
-    const src = await api.getSource(t.id);
-    if (!src) { player?.pause(); return false; }
+    const src = t.localUri ? { url: t.localUri } : await api.getSource(t.id);
+    if (!src?.url) { player?.pause(); return false; }
     if (!player) {
       player = createAudioPlayer();
       player.addListener('playbackStatusUpdate', s => notify({ position: s.currentTime, ended: !!s.didJustFinish }));
     }
     player.replace({ uri: src.url });
-    // Lock-screen metadata controls are unavailable in the installed expo-audio API version.
     return true;
   } catch { return false; }
 }
