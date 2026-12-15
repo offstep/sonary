@@ -6,13 +6,14 @@ import { Screen, Cover, Bar, Icon, Row, s } from '../src/ui';
 
 export default function Player() {
   const st = useStore();
-  const t = byId(st.current);
+  const t = st.current ? byId(st.current) : undefined;
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     const a = Animated.loop(Animated.sequence([1.05, 1].map(toValue => Animated.timing(scale, { toValue, duration: 1600, useNativeDriver: true }))));
     if (st.playing) a.start();
     return () => a.stop();
   }, [st.playing]);
+  if (!t) return <Screen title="En lecture" back><Text style={s.dim}>Aucun morceau disponible pour le moment.</Text></Screen>;
   const fav = st.favorites.includes(t.id);
   return (
     <Screen title="En lecture" back>
