@@ -23,7 +23,7 @@ export default function Studio() {
   return <Screen title="Studio" back>
     <Text style={s.dim}>Construisez l’ordre de vos pistes et préparez les réglages de votre création.</Text>
     <Text style={s.h2}>Ajouter une piste audio locale</Text>
-    {local.length ? local.map(t => <Pressable key={t.id} onPress={() => add(t)} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}><Cover track={t} size={48} /><View style={{ flex: 1 }}><Text style={s.text}>{t.title}</Text><Text style={s.dim}>{t.fileName}</Text></View><Text style={s.text}>+ Ajouter</Text></Pressable>) : <View style={s.card}><Text style={s.text}>Aucun fichier local importé</Text><Text style={s.dim}>Importez d’abord vos sons dans Bibliothèque, puis revenez ici.</Text></View>}
+    {local.length ? local.map(t => <Pressable key={t.id} onPress={() => add(t)} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 10, borderColor: selected === t.id ? '#fff' : '#ffffff45' }]}><Cover track={t} size={48} /><View style={{ flex: 1 }}><Text style={s.text}>{t.title}</Text><Text style={s.dim}>{t.fileName}</Text></View><Text style={s.text}>+ Ajouter</Text></Pressable>) : <View style={s.card}><Text style={s.text}>Aucun fichier local importé</Text><Text style={s.dim}>Importez d’abord vos sons dans Bibliothèque, puis revenez ici.</Text></View>}
     <Text style={s.h2}>Arrangement · {clips.length} piste(s)</Text>
     {clips.map((clip, i) => {
       const t = TRACKS.find(x => x.id === clip.id);
