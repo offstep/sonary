@@ -1,0 +1,72 @@
+name: Unzip Sonary frontend
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "sonary.zip"
+      - ".github/workflows/unzip-sonary.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate and extract archive
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import shutil
+
+          archive = Path("sonary.zip")
+          if not archive.is_file():
+              raise SystemExit("sonary.zip is missing")
+
+          destination = Path("sonary-import")
+          if destination.exists():
+              shutil.rmtree(destination)
+          destination.mkdir(parents=True)
+
+          with ZipFile(archive) as zf:
+              entries = zf.infolist()
+              if not entries:
+                  raise SystemExit("The ZIP archive is empty")
+              for entry in entries:
+                  name = entry.filename.replace("\\\\", "/")
+                  target = (destination / name).resolve()
+                  if not target.is_relative_to(destination.resolve()):
+                      raise SystemExit(f"Unsafe ZIP path: {entry.filename}")
+                  if entry.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with zf.open(entry) as source, target.open("wb") as output:
+                          shutil.copyfileobj(source, output)
+
+          files = [p for p in destination.rglob("*") if p.is_file()]
+          print(f"Extracted {len(files)} files into {destination}/")
+          for path in sorted(files):
+              print(path)
+          if not files:
+              raise SystemExit("No files extracted")
+          PY
+
+      - name: Commit extracted source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sonary-import/
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit"
+          else
+            git commit -m "chore: extract uploaded Sonary frontend"
+            git push
+          fi
