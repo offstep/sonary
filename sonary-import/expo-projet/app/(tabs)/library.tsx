@@ -9,7 +9,6 @@ export default function Library() {
   const [view, setView] = useState('Toutes');
   const [sort, setSort] = useState('Ajout récent');
   const [importing, setImporting] = useState(false);
-  const [refresh, setRefresh] = useState(0);
   const { favorites, playlist, downloads } = useStore();
   const keep = (t: Track) => view === 'Favoris' ? favorites.includes(t.id) : view === 'Ma playlist' ? playlist.includes(t.id)
     : view === 'Téléchargements' ? downloads[t.id]?.progress === 1 : view === 'Locales' ? t.local : view === 'En ligne' ? !t.local : true;
@@ -28,7 +27,6 @@ export default function Library() {
         TRACKS.splice(0, TRACKS.length, ...combined);
         CATALOG = { ...CATALOG, tracks: TRACKS };
         useStore.getState().set({ queue: TRACKS.map(t => t.id) });
-        setRefresh(v => v + 1);
       }
       const messages = [];
       if (result.tracks.length) messages.push(`${result.tracks.length} morceau(x) ajouté(s) à votre bibliothèque privée.`);
