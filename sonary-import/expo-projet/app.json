@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Sonary",
+    "slug": "sonary",
+    "scheme": "sonary",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": { "bundleIdentifier": "com.exemple.sonary", "supportsTablet": false, "infoPlist": { "UIBackgroundModes": ["audio"] } },
+    "android": { "package": "com.exemple.sonary" },
+    "plugins": ["expo-router", "expo-audio"]
+  }
+}

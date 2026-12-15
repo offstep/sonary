@@ -1,0 +1,307 @@
+openapi: 3.0.3
+info:
+  title: Sonary API
+  version: 0.1.0
+  description: |
+    Contrat attendu par l'interface Sonary. Les routes marquées `x-status: wired` sont déjà
+    appelées par l'aperçu quand `CONFIG.baseUrl` est renseigné. Les routes `planned` sont
+    simulées dans l'interface et à brancher ensuite.
+    Toutes les durées sont en secondes. Les champs absents sont traités comme "indisponible".
+servers:
+  - url: https://api.exemple.invalid
+security:
+  - {}            # authentification facultative pour le MVP
+  - bearer: []
+paths:
+  /catalog:
+    get:
+      summary: Catalogue de l'accueil, de Discover, du Mood Engine et du DJ
+      x-status: wired
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Catalog' }
+        default: { $ref: '#/components/responses/Error' }
+  /tracks/{id}/lyrics:
+    get:
+      summary: Paroles synchronisées (karaoké) et traductions
+      description: Renvoyer un tableau vide quand les paroles ne sont pas disponibles (affiché "Paroles non disponibles"). Une erreur HTTP affiche un état d'erreur avec réessai.
+      x-status: wired
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Lignes triées par `at`
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/LyricLine' }
+        default: { $ref: '#/components/responses/Error' }
+  /ai/suggestions:
+    post:
+      summary: Suggestions de Sonary AI à partir de l'historique d'écoute
+      description: Le client décide seul de lancer une action ; rien ne démarre sans appui de l'utilisateur.
+      x-status: wired
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plays]
+              properties:
+                plays:
+                  type: array
+                  items:
+                    type: object
+                    required: [id, count]
+                    properties:
+                      id: { type: string }
+                      count: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Suggestion' }
+        default: { $ref: '#/components/responses/Error' }
+  /devices:
+    get:
+      summary: Appareils audio (optionnel)
+      description: |
+        Sur mobile ces informations viennent du module natif (Bluetooth, AirPlay, voiture).
+        Cette route ne sert qu'à la version web ou à une synchronisation multi-appareils.
+        Batterie, signal et latence peuvent être null quand le système ne les fournit pas.
+      x-status: wired
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Device' }
+        default: { $ref: '#/components/responses/Error' }
+  /search:
+    get:
+      summary: Recherche par titre, artiste ou album
+      x-status: planned
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+        - { name: genre, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 30 } }
+      responses:
+        '200':
+          description: Résultats
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Track' }
+        default: { $ref: '#/components/responses/Error' }
+  /recognition:
+    post:
+      summary: Reconnaissance musicale à partir d'un extrait audio
+      x-status: planned
+      requestBody:
+        required: true
+        content:
+          audio/wav:
+            schema: { type: string, format: binary }
+      responses:
+        '200':
+          description: Morceau identifié, ou `null` si aucun résultat
+          content:
+            application/json:
+              schema:
+                nullable: true
+                allOf:
+                  - { $ref: '#/components/schemas/Track' }
+        default: { $ref: '#/components/responses/Error' }
+  /tracks/{id}/source:
+    get:
+      summary: Source audio autorisée (lecture ou téléchargement)
+      description: Renvoie une URL signée et de courte durée. 404 si aucune source autorisée.
+      x-status: planned
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: purpose, in: query, schema: { type: string, enum: [stream, download], default: stream } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, expiresAt]
+                properties:
+                  url: { type: string, format: uri }
+                  expiresAt: { type: string, format: date-time }
+                  format: { type: string, example: aac }
+                  bitrate: { type: integer, example: 256 }
+        default: { $ref: '#/components/responses/Error' }
+  /me/favorites:
+    get:
+      summary: Favoris de l'utilisateur
+      x-status: planned
+      responses:
+        '200':
+          description: Identifiants de morceaux
+          content:
+            application/json:
+              schema: { type: array, items: { type: string } }
+        default: { $ref: '#/components/responses/Error' }
+  /me/favorites/{id}:
+    put:
+      summary: Ajouter un favori
+      x-status: planned
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '204': { description: OK }, default: { $ref: '#/components/responses/Error' } }
+    delete:
+      summary: Retirer un favori
+      x-status: planned
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '204': { description: OK }, default: { $ref: '#/components/responses/Error' } }
+  /me/playlists:
+    get:
+      summary: Playlists de l'utilisateur
+      x-status: planned
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Playlist' } }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      summary: Créer une playlist
+      x-status: planned
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties: { name: { type: string }, ids: { type: array, items: { type: string } } }
+      responses:
+        '201':
+          description: Créée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Playlist' }
+        default: { $ref: '#/components/responses/Error' }
+  /me/listening:
+    post:
+      summary: Enregistrer une écoute (Mood Engine, profil musical, recommandations)
+      x-status: planned
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [trackId, playedSeconds]
+              properties:
+                trackId: { type: string }
+                playedSeconds: { type: integer }
+                at: { type: string, format: date-time }
+      responses: { '204': { description: OK }, default: { $ref: '#/components/responses/Error' } }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  responses:
+    Error:
+      description: Erreur
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties: { code: { type: string }, message: { type: string } }
+    Track:
+      type: object
+      required: [id, title, artist, album, genre, duration]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        artist: { type: string }
+        album: { type: string }
+        genre: { type: string, description: "Sert aux filtres : l'interface les déduit des données" }
+        duration: { type: integer }
+        downloadable: { type: boolean, default: true }
+        bpm: { type: integer, description: "Utilisé par le DJ automatique" }
+        date: { type: string, example: '2026' }
+        credits: { type: string }
+        local: { type: boolean, description: "Normalement calculé par l'application (fichier présent sur le téléphone), pas par le backend" }
+    Catalog:
+      type: object
+      required: [tracks]
+      properties:
+        tracks: { type: array, items: { $ref: '#/components/schemas/Track' } }
+        daily: { type: string, description: "Id du son du jour" }
+        recommended: { type: array, items: { type: string } }
+        trending: { type: array, items: { type: string } }
+        discover:
+          type: object
+          description: "Libellé de l'onglet vers liste d'ids"
+          additionalProperties: { type: array, items: { type: string } }
+        moods:
+          type: object
+          description: "Ambiance (Chill, Énergique…) vers liste d'ids"
+          additionalProperties: { type: array, items: { type: string } }
+        mixes:
+          type: array
+          items:
+            type: object
+            required: [name, ids]
+            properties: { name: { type: string }, ids: { type: array, items: { type: string } } }
+    LyricLine:
+      type: object
+      required: [at, text]
+      properties:
+        at: { type: number, description: "Début de la ligne, en secondes" }
+        text: { type: string }
+        translation: { type: string }
+    Suggestion:
+      type: object
+      required: [title, why, action]
+      properties:
+        title: { type: string }
+        why: { type: string, description: "Explication affichée à l'utilisateur" }
+        action: { type: string, enum: [play, dj, blind] }
+        trackId: { type: string, description: "Requis quand action = play" }
+    Device:
+      type: object
+      required: [id, name, type, on]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        type: { type: string, example: Bluetooth }
+        icon: { type: string }
+        on: { type: boolean, description: "Connecté" }
+        battery: { type: integer, nullable: true, minimum: 0, maximum: 100 }
+        charging: { type: boolean }
+        signal: { type: integer, nullable: true, minimum: 0, maximum: 100 }
+        latency: { type: integer, nullable: true, description: ms }
+        drops: { type: integer, description: "Interruptions détectées" }
+        vol: { type: integer, minimum: 0, maximum: 100 }
+        codec: { type: string }
+    Playlist:
+      type: object
+      required: [id, name, ids]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        ids: { type: array, items: { type: string } }
