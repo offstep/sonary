@@ -66,6 +66,8 @@ export default function Home() {
       )}
       <Shelf title="Récemment écoutés" tracks={recent.map(byId).filter(Boolean)} />
       <Shelf title="Albums recommandés" tracks={pick(CATALOG.recommended)} />
+      <Feature icon="disc-outline" title="DJ automatique" subtitle="Créer une file d’écoute personnalisée" onPress={() => router.push('/dj')} />
+      <Feature icon="color-palette-outline" title="Ambiances musicales" subtitle="Écouter selon votre humeur" onPress={() => router.push('/mood')} />
       <Feature icon="download-outline" title="Mes téléchargements" subtitle="Retrouvez vos morceaux hors ligne" onPress={() => router.push('/downloads')} />
       <Text style={s.h2}>Tendances</Text>
       {pick(CATALOG.trending).map(t => <Row key={t.id} track={t} />)}
