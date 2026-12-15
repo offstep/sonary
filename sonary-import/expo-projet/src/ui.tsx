@@ -1,5 +1,5 @@
 import { ReactNode, useRef } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, Modal, StyleSheet, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,24 +7,25 @@ import { router } from 'expo-router';
 import { C, Track, byId, fmt, useStore } from './core';
 
 export const s = StyleSheet.create({
-  h1: { color: C.text, fontSize: 30, fontWeight: '800', letterSpacing: -0.8 },
-  h2: { color: C.text, fontSize: 18, fontWeight: '700', marginTop: 12 },
-  text: { color: C.text, fontSize: 15, fontWeight: '600' },
-  dim: { color: C.dim, fontSize: 13 },
+  h1: { color: '#fff', fontSize: 26, fontWeight: '700', letterSpacing: -0.7 },
+  h2: { color: '#fff', fontSize: 18, fontWeight: '600', marginTop: 10 },
+  text: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  dim: { color: '#dce7e5', fontSize: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  card: { backgroundColor: C.card, borderRadius: 18, padding: 14 },
+  card: { backgroundColor: '#ffffff20', borderColor: '#ffffff45', borderWidth: 1, borderRadius: 24, padding: 14, shadowColor: '#000', shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 10 }, elevation: 5 },
+  chip: { backgroundColor: '#ffffff20', borderColor: '#ffffff45', borderWidth: 1, borderRadius: 24, paddingHorizontal: 14, paddingVertical: 10 },
 });
 
-export const Icon = ({ name, label, onPress, color = C.text, size = 22 }: { name: any; label: string; onPress: () => void; color?: string; size?: number }) => (
+export const Icon = ({ name, label, onPress, color = '#fff', size = 22 }: { name: any; label: string; onPress: () => void; color?: string; size?: number }) => (
   <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
     <Ionicons name={name} size={size} color={color} />
   </Pressable>
 );
 
-export const Cover = ({ track, size }: { track: Track; size: number }) => (
-  <LinearGradient colors={track.colors} style={{ width: size, height: size, borderRadius: size / 6, alignItems: 'center', justifyContent: 'center' }}>
-    <View style={{ width: size * 0.55, height: size * 0.55, borderRadius: size, borderWidth: 1, borderColor: '#ffffff55', alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: size * 0.16, height: size * 0.16, borderRadius: size, backgroundColor: '#ffffffcc' }} />
+export const Cover = ({ track, size, circular = false }: { track: Track; size: number; circular?: boolean }) => (
+  <LinearGradient colors={track.colors} style={{ width: size, height: size, borderRadius: circular ? size / 2 : size * 0.16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#ffffff45', shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 5, height: 8 }, elevation: 6 }}>
+    <View style={{ width: size * 0.56, height: size * 0.56, borderRadius: size, borderWidth: Math.max(1, size * 0.012), borderColor: '#ffffff80', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: size * 0.15, height: size * 0.15, borderRadius: size, backgroundColor: '#ffffffdd' }} />
     </View>
   </LinearGradient>
 );
@@ -32,34 +33,36 @@ export const Cover = ({ track, size }: { track: Track; size: number }) => (
 export function Row({ track }: { track: Track }) {
   const { play, set, downloads } = useStore();
   return (
-    <Pressable style={s.row} onPress={() => play(track.id)}>
-      <Cover track={track} size={52} />
-      <View style={{ flex: 1 }}>
-        <Text style={s.text} numberOfLines={1}>{track.title}</Text>
-        <Text style={s.dim}>{track.artist}, {fmt(track.duration)}</Text>
-        <Text style={[s.dim, { fontSize: 11, color: C.blue }]}>{track.local ? 'Fichier local' : downloads[track.id]?.progress === 1 ? 'Téléchargé' : track.sourceAvailable ? 'Source audio configurée' : 'Source audio à configurer'}</Text>
-      </View>
+    <View style={[s.row, { paddingVertical: 4 }]}>
+      <Pressable style={[s.row, { flex: 1 }]} onPress={() => play(track.id)}>
+        <Cover track={track} size={54} />
+        <View style={{ flex: 1 }}>
+          <Text style={s.text} numberOfLines={1}>{track.title}</Text>
+          <Text style={s.dim} numberOfLines={1}>{track.artist} · {fmt(track.duration)}</Text>
+          <Text style={{ color: '#c5e8df', fontSize: 10 }}>{track.local ? 'Fichier local' : downloads[track.id]?.progress === 1 ? 'Téléchargé' : track.sourceAvailable ? 'Source audio configurée' : 'Source audio à configurer'}</Text>
+        </View>
+      </Pressable>
       <Icon name="ellipsis-horizontal" label={`Actions pour ${track.title}`} onPress={() => set({ menu: track.id })} />
-    </Pressable>
+    </View>
   );
 }
 
 export const Chips = ({ items, value, onChange }: { items: string[]; value: string; onChange: (v: string) => void }) => (
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>
+  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingVertical: 3 }}>
     {items.map(i => (
-      <Pressable key={i} onPress={() => onChange(i)} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, backgroundColor: value === i ? C.violet : C.card }}>
-        <Text style={{ color: C.text }}>{i}</Text>
+      <Pressable key={i} onPress={() => onChange(i)} style={[s.chip, value === i && { backgroundColor: '#f4faf8', borderColor: '#fff' }]}>
+        <Text style={{ color: value === i ? '#153c3b' : '#fff', fontSize: 12, fontWeight: '600' }}>{i}</Text>
       </Pressable>
     ))}
   </ScrollView>
 );
 
 export const Bar = ({ value, onSeek }: { value: number; onSeek?: (v: number) => void }) => {
-  let width = 1;
+  const width = useRef(1);
   return (
-    <Pressable disabled={!onSeek} onLayout={e => (width = e.nativeEvent.layout.width)} onPress={e => onSeek?.(Math.max(0, Math.min(1, e.nativeEvent.locationX / width)))} style={{ paddingVertical: onSeek ? 12 : 4 }}>
-      <View pointerEvents="none" style={{ height: 4, borderRadius: 2, backgroundColor: C.line }}>
-        <View style={{ width: `${value * 100}%`, height: 4, borderRadius: 2, backgroundColor: C.violet }} />
+    <Pressable disabled={!onSeek} onLayout={e => (width.current = e.nativeEvent.layout.width)} onPress={e => onSeek?.(Math.max(0, Math.min(1, e.nativeEvent.locationX / width.current)))} style={{ paddingVertical: onSeek ? 12 : 4 }}>
+      <View pointerEvents="none" style={{ height: 4, borderRadius: 3, backgroundColor: '#ffffff45', overflow: 'hidden' }}>
+        <View style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%`, height: 4, borderRadius: 3, backgroundColor: '#fff' }} />
       </View>
     </Pressable>
   );
@@ -70,7 +73,7 @@ function Mini() {
   const t = current ? byId(current) : undefined;
   if (!t) return null;
   return (
-    <Pressable onPress={() => router.push('/player')} style={[s.card, { margin: 10, padding: 8 }]}>
+    <Pressable onPress={() => router.push('/player')} style={[s.card, { marginHorizontal: 12, marginTop: 4, marginBottom: 8, padding: 9, borderRadius: 20 }]}>
       <View style={s.row}>
         <Cover track={t} size={42} />
         <View style={{ flex: 1 }}><Text style={s.text} numberOfLines={1}>{t.title}</Text><Text style={s.dim}>{t.artist}</Text></View>
@@ -83,20 +86,31 @@ function Mini() {
 }
 
 export const Screen = ({ title, back, children }: { title: string; back?: boolean; children: ReactNode }) => (
-  <LinearGradient colors={['#6b8785', '#24494b', '#0d2e30']} style={{ flex: 1 }}><SafeAreaView edges={back ? ['top', 'bottom'] : ['top']} style={{ flex: 1 }}>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, gap: 14 }}>
-      {back && <Icon name="chevron-back" label="Retour" onPress={() => router.back()} />}
-      <Text style={s.h1}>{title}</Text>
-      {children}
-    </ScrollView>
-    <Mini />
-  </SafeAreaView></LinearGradient>
+  <LinearGradient colors={['#6b8785', '#24494b', '#0d2e30']} locations={[0, 0.52, 1]} style={{ flex: 1 }}>
+    <SafeAreaView edges={back ? ['top', 'bottom'] : ['top']} style={{ flex: 1 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 18, gap: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 5 }}>
+          {back ? <Icon name="chevron-back" label="Retour" onPress={() => router.back()} /> : (
+            <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 5, elevation: 3 }}>
+              <View style={{ width: 4, height: 12, borderRadius: 3, backgroundColor: '#0d3335' }} /><View style={{ width: 4, height: 23, borderRadius: 3, backgroundColor: '#0d3335' }} /><View style={{ width: 4, height: 12, borderRadius: 3, backgroundColor: '#0d3335' }} />
+            </View>
+          )}
+          <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700', letterSpacing: 0.6, flex: 1 }}>SONARY</Text>
+          {!back && <Icon name="person-circle-outline" label="Profil" onPress={() => router.push('/(tabs)/profile')} />}
+        </View>
+        <Text style={s.h1}>{title}</Text>
+        {children}
+      </ScrollView>
+      <Mini />
+    </SafeAreaView>
+  </LinearGradient>
 );
 
 export function Menu() {
   const { menu, set, play, toggle, download, favorites, playlist } = useStore();
   if (!menu) return null;
   const t = byId(menu);
+  if (!t) return null;
   const actions: [string, () => void][] = [
     ['Écouter', () => play(menu)],
     [favorites.includes(menu) ? 'Retirer des favoris' : 'Ajouter aux favoris', () => toggle('favorites', menu)],
@@ -105,8 +119,8 @@ export function Menu() {
   ];
   return (
     <Modal transparent animationType="slide" onRequestClose={() => set({ menu: null })}>
-      <Pressable style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#000a' }} onPress={() => set({ menu: null })}>
-        <View style={[s.card, { paddingBottom: 36 }]}>
+      <Pressable style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#04181acc' }} onPress={() => set({ menu: null })}>
+        <View style={[s.card, { paddingBottom: 34, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, backgroundColor: '#24494b' }]}>
           <Text style={s.h2}>{t.title}</Text>
           {actions.map(([label, run]) => (
             <Pressable key={label} style={{ paddingVertical: 14 }} onPress={() => { run(); set({ menu: null }); }}><Text style={s.text}>{label}</Text></Pressable>
