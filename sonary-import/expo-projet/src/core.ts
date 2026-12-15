@@ -13,7 +13,16 @@ export let CATALOG: Catalog = { tracks: [] };
 export const byId = (id: string) => TRACKS.find(x => x.id === id)!;
 export const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const score = (d: Device) => (d.on && d.latency != null ? Math.max(0, Math.round(100 - d.latency / 10 - (d.drops ?? 0) * 12 - (d.signal == null ? 0 : (100 - d.signal) * 0.3))) : null);
-export const searcher = {\n  async search(query: string) {\n    const term = query.trim().toLocaleLowerCase();\n    if (!term) return [];\n    const local = TRACKS.filter(t => [t.title, t.artist, t.album].some(v => v.toLocaleLowerCase().includes(term)));\n    const remote = await api.searchTracks(query).catch(() => []);\n    const merged = [...local, ...remote.filter(t => !local.some(x => x.id === t.id))];\n    return merged.map((track, i) => ({ ...track, colors: TRACKS.find(t => t.id === track.id)?.colors ?? PAL[i % PAL.length] }));\n  },\n};
+export const searcher = {
+  async search(query: string) {
+    const term = query.trim().toLocaleLowerCase();
+    if (!term) return [];
+    const local = TRACKS.filter(t => [t.title, t.artist, t.album].some(v => v.toLocaleLowerCase().includes(term)));
+    const remote = await api.searchTracks(query).catch(() => []);
+    const merged = [...local, ...remote.filter(t => !local.some(x => x.id === t.id))];
+    return merged.map((track, i) => ({ ...track, colors: TRACKS.find(t => t.id === track.id)?.colors ?? PAL[i % PAL.length] }));
+  },
+};
 export const recognizer = { async recognize() { return null; } };
 type Dl = { progress: number; error?: boolean };
 type State = {
