@@ -14,7 +14,8 @@ const DeviceCard = ({ d, active, onPress }: { d: Device; active: boolean; onPres
 
 export default function Control() {
   const st = useStore();
-  const t = st.current ? byId(st.current) : undefined;\n  const duration = st.duration || t?.duration || 0;
+  const t = st.current ? byId(st.current) : undefined;
+  const duration = st.duration || t?.duration || 0;
   const out = st.devices.find(d => d.id === st.outId);
   return (
     <Screen title="Contrôle audio" back>
