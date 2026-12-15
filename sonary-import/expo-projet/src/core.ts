@@ -32,7 +32,7 @@ export const useStore = create<State>((set, get) => ({
   init: async () => {
     set({ initError: false });
     try {
-      const [c, devices] = await Promise.all([api.getCatalog(), api.getDevices().catch(() => []), wait(1200)]);
+      const [c, devices] = await Promise.all([api.getCatalog(), api.getDevices().catch(() => [])]);
       CATALOG = c;
       TRACKS = c.tracks.map((t, i) => ({ ...t, colors: PAL[i % 3] }));
       await audio.initAudio(s => {
@@ -66,7 +66,7 @@ export const useStore = create<State>((set, get) => ({
     set({ devices, outId: id, volume: d.vol ?? get().volume });
   },
   toggle: (k, id) => set(s => ({ [k]: s[k].includes(id) ? s[k].filter(x => x !== id) : [...s[k], id] }) as Partial<State>),
-  download: id => { if (byId(id).downloadable !== false) set(s => ({ downloads: { ...s.downloads, [id]: { progress: s.downloads[id]?.progress ?? 0 } } })); },
+  download: id => { if (byId(id).downloadable !== false) set(s => ({ downloads: { ...s.downloads, [id]: { progress: 0, error: true } } })); },
   remove: id => set(s => { const d = { ...s.downloads }; delete d[id]; return { downloads: d }; }),
   tick: () => {
     const s = get();
