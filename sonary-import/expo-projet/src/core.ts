@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { api, Catalog, Device, ApiTrack } from './services/api';
 import * as audio from './services/audio';
 import { loadLocalLibrary, saveLocalLibrary } from './services/local-library';
+import { getImportedTracks } from './services/device-imports';
 
 export const C = { bg: '#24494b', card: '#ffffff22', line: '#ffffff40', text: '#FFFFFF', dim: '#dce7e5', violet: '#2f8f86', blue: '#bfeee5', red: '#ffd0d0' };
 export type { Device };
@@ -28,8 +29,9 @@ export const useStore = create<State>((set, get) => ({
   init: async () => {
     set({ initError: false });
     try {
-      const [c, devices, local] = await Promise.all([api.getCatalog(), api.getDevices().catch(() => []), loadLocalLibrary()]);
-      CATALOG = c; TRACKS = c.tracks.map((t, i) => ({ ...t, colors: PAL[i % 3] }));
+      const [c, devices, local, imported] = await Promise.all([api.getCatalog(), api.getDevices().catch(() => []), loadLocalLibrary(), getImportedTracks()]);
+      TRACKS = [...imported, ...c.tracks].map((t, i) => ({ ...t, colors: PAL[i % 3] }));
+      CATALOG = { ...c, tracks: TRACKS };
       await audio.initAudio(s => { if (s.ended) get().skip(1); else if (get().real) set({ position: s.position }); });
       useStore.subscribe((s, p) => { if (s.playing !== p.playing) audio.setPlaying(s.playing); if (s.volume !== p.volume) audio.setVolume(s.volume); });
       const first = devices.find(d => d.on);
