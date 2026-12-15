@@ -1,0 +1,40 @@
+name: SONARY PWA checks
+
+on:
+  push:
+    branches: [sonary-local-audio-library]
+    paths: ["index.html", "sw.js", ".github/workflows/pwa-check.yml"]
+  pull_request:
+    paths: ["index.html", "sw.js", ".github/workflows/pwa-check.yml"]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.active=False; self.parts=[]; self.current=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script" and not dict(attrs).get("src"):
+                      self.active=True; self.current=[]
+              def handle_data(self, data):
+                  if self.active: self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.active:
+                      self.parts.append("".join(self.current)); self.active=False
+          p=Scripts(); p.feed(Path("index.html").read_text())
+          for i, source in enumerate(p.parts):
+              Path(f"/tmp/sonary-{i}.js").write_text(source)
+          print(f"Extracted {len(p.parts)} inline scripts")
+          PY
+          for file in /tmp/sonary-*.js; do node --check "$file"; done
+          node --check sw.js
