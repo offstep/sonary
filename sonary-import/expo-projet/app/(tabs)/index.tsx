@@ -1,7 +1,7 @@
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { C, CATALOG, Track, byId, useStore } from '../../src/core';
+import { CATALOG, Track, byId, useStore } from '../../src/core';
 import { Screen, Cover, Row, s } from '../../src/ui';
 
 const pick = (ids?: string[]) => (ids ?? []).map(byId).filter(Boolean) as Track[];
