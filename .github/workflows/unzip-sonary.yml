@@ -3,9 +3,6 @@ name: Unzip Sonary frontend
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "sonary.zip"
-      - ".github/workflows/unzip-sonary.yml"
 
 permissions:
   contents: write
@@ -14,11 +11,9 @@ jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - name: Validate and extract archive
         run: |
           python - <<'PY'
@@ -29,12 +24,11 @@ jobs:
           archive = Path("sonary.zip")
           if not archive.is_file():
               raise SystemExit("sonary.zip is missing")
-
           destination = Path("sonary-import")
           if destination.exists():
               shutil.rmtree(destination)
           destination.mkdir(parents=True)
-
+          root = destination.resolve()
           with ZipFile(archive) as zf:
               entries = zf.infolist()
               if not entries:
@@ -42,7 +36,7 @@ jobs:
               for entry in entries:
                   name = entry.filename.replace("\\\\", "/")
                   target = (destination / name).resolve()
-                  if not target.is_relative_to(destination.resolve()):
+                  if not target.is_relative_to(root):
                       raise SystemExit(f"Unsafe ZIP path: {entry.filename}")
                   if entry.is_dir():
                       target.mkdir(parents=True, exist_ok=True)
@@ -50,15 +44,13 @@ jobs:
                       target.parent.mkdir(parents=True, exist_ok=True)
                       with zf.open(entry) as source, target.open("wb") as output:
                           shutil.copyfileobj(source, output)
-
-          files = [p for p in destination.rglob("*") if p.is_file()]
-          print(f"Extracted {len(files)} files into {destination}/")
-          for path in sorted(files):
+          files = sorted(p for p in destination.rglob("*") if p.is_file())
+          print(f"Extracted {len(files)} files")
+          for path in files:
               print(path)
           if not files:
               raise SystemExit("No files extracted")
           PY
-
       - name: Commit extracted source
         run: |
           git config user.name "github-actions[bot]"
