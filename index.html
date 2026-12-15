@@ -307,6 +307,9 @@ document.addEventListener('change',e=>{if(e.target.id==='sonary-files'){sonaryIm
 document.addEventListener('input',e=>{if(e.target.id==='sonary-search'){const q=e.target.value.toLowerCase(),el=$('sonary-results');if(el)el.innerHTML=T.map((t,i)=>({t,i})).filter(x=>(x.t.title+' '+x.t.artist).toLowerCase().includes(q)).map(x=>'<div class="card row"><button class="row grow" data-local="play:'+x.i+'">'+cover(x.t)+'<span class="grow"><b>'+sonaryEsc(x.t.title)+'</b><small>'+sonaryEsc(x.t.artist)+'</small></span></button></div>').join('')||'<small>Aucun résultat.</small>'}if(e.target.id==='seek'&&S.page==='player')sonaryAudio.currentTime=Number(e.target.value)||0});
 (async()=>{try{await sonaryDbReady;await sonaryReload()}catch(e){console.error('Stockage local SONARY',e)}})();
 
+const sonaryBaseDraw=draw;
+draw=function(top){sonaryBaseDraw(top);const n=$('nav');if(n)n.innerHTML=[['home','Accueil','⌂'],['search','Recherche','⌕'],['library','Bibliothèque','♫'],['down','Téléchargements','↓']].map(x=>'<button data-local="go:'+x[0]+'" aria-label="'+x[1]+'">'+x[2]+'<small>'+x[1]+'</small></button>').join('')};
+
 load();
 </script>
 <script>
