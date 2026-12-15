@@ -13,7 +13,7 @@ export default function Search() {
   useEffect(() => {
     let live = true;
     setStatus('loading');
-    searcher.search(q.trim()).then(r => { if (live) { setRes(r); setStatus('ok'); } }, () => live && setStatus('error'));
+    searcher.search(q.trim()).then(r => { if (live) { setRes(r.map((track, index) => ({ ...track, colors: [['#9bbab4', '#0d3335'], ['#4f8a82', '#0d3335'], ['#c3d3cf', '#0d3335']][index % 3] as [string, string] }))); setStatus('ok'); } }, () => live && setStatus('error'));
     return () => { live = false; };
   }, [q, retry]);
   const shown = res.filter(t => genre === 'Tous' || t.genre === genre);
