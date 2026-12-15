@@ -44,3 +44,28 @@ export async function dismissRecommendation(recommendationId: string) {
 export async function saveRecommendation(recommendationId: string) {
   return updateRecommendationStatus(recommendationId, 'saved');
 }
+
+export type RecommendationCandidate = {
+  id: string;
+  title: string;
+  artist_id: string | null;
+  album_id: string | null;
+  duration_ms: number | null;
+  artwork_url: string | null;
+  score: number;
+  reason: string;
+};
+
+/**
+ * Returns a personalized candidate list based on the user's recent listening
+ * and favorites. This v1 baseline uses artist affinity; it is not an AI model.
+ */
+export async function getPersonalizedTrackCandidates(limit = 20) {
+  await requireUserId();
+  const safeLimit = Math.min(Math.max(Math.floor(limit) || 1, 1), 50);
+  const { data, error } = await supabase.rpc('get_my_recommendation_candidates', {
+    p_limit: safeLimit,
+  });
+  if (error) throw error;
+  return (data ?? []) as RecommendationCandidate[];
+}
