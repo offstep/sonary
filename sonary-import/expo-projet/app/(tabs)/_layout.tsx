@@ -9,7 +9,6 @@ export default function Layout() {
     <Tabs screenOptions={{ headerShown: false }} tabBar={({ state, navigation }) => (
       <View style={{ marginHorizontal: 13, marginBottom: 10, marginTop: 23, paddingHorizontal: 5, minHeight: 68, borderRadius: 30, borderWidth: 1, borderColor: '#ffffff55', backgroundColor: '#123536', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 16, elevation: 10 }}>
         {tabs.slice(0, 2).map(([name, title, icon]) => {
-          const index = state.routes.findIndex(r => r.name === name);
           const focused = state.routes[state.index]?.name === name;
           return <Pressable key={name} onPress={() => navigation.navigate(name)} accessibilityRole="button" accessibilityState={focused ? { selected: true } : {}} style={{ flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 22, backgroundColor: focused ? '#ffffff20' : 'transparent' }}>
             <Ionicons name={icon} size={21} color={focused ? '#fff' : '#b9cfcb'} /><Text style={{ color: focused ? '#fff' : '#b9cfcb', fontSize: 9, fontWeight: focused ? '700' : '500' }}>{title}</Text>{focused && <View style={{ width: 15, height: 3, borderRadius: 2, backgroundColor: '#fff' }} />}
@@ -25,7 +24,7 @@ export default function Layout() {
           </Pressable>;
         })}
       </View>
-    )}}>
+    )}>
       <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
       <Tabs.Screen name="search" options={{ title: 'Recherche' }} />
       <Tabs.Screen name="discover" options={{ title: 'Découvrir' }} />
