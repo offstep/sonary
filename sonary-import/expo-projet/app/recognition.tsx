@@ -5,7 +5,7 @@ import { C, Track, recognizer, useStore } from '../src/core';
 import { Screen, Cover, Chips, s } from '../src/ui';
 
 type Step = 'idle' | 'listening' | 'analyzing' | 'result' | 'none';
-const label = { idle: 'Touchez pour écouter', listening: 'Listening...', analyzing: 'Analyse...', result: 'Trouvé', none: 'Aucun résultat. Rapprochez-vous du son.' };
+const label = { idle: 'Touchez pour écouter', listening: 'Listening...', analyzing: 'Analyse...', result: 'Trouvé', none: 'Moteur de reconnaissance non connecté.' };
 
 export default function Recognition() {
   const [step, setStep] = useState<Step>('idle');
@@ -39,6 +39,7 @@ export default function Recognition() {
         </Pressable>
       </View>
       <Text style={[s.h2, { textAlign: 'center' }]}>{label[step]}</Text>
+      {step === 'none' && <Text style={[s.dim, { textAlign: 'center' }]}>L’interface est prête, mais aucun service de reconnaissance audio n’est encore relié. Je ne simule pas une détection de musique.</Text>}
       {step === 'result' && track && (
         <View style={[s.card, { alignItems: 'center', gap: 10 }]}>
           <Cover track={track} size={140} />
