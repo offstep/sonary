@@ -1,24 +1,23 @@
 # SONARY PWA
 
-Cette branche contient une version web installable construite à partir du fichier `apercu/sonary-apercu.html` de l'archive `sonary.zip`.
+## Fonctionnalités intégrées
+- Interface originale conservée : lecteur, pochettes, navigation et style visuel restent ceux du prototype SONARY.
+- Les morceaux fictifs ne sont plus proposés dans les écrans principaux. La bibliothèque démarre vide.
+- Import multiple de fichiers audio depuis le sélecteur de fichiers Android ou du navigateur.
+- Copie des fichiers sélectionnés dans IndexedDB, le stockage privé du navigateur pour cette application.
+- Les morceaux importés restent disponibles après fermeture et réouverture, y compris hors connexion, tant que les données du site ne sont pas effacées.
+- Lecture réelle des fichiers importés, barre de progression, précédent/suivant, recherche locale et suppression de la copie SONARY.
+- Supprimer un morceau de SONARY ne supprime pas le fichier original dans le stockage du téléphone.
+- Navigation limitée aux écrans réellement fonctionnels : Accueil, Recherche, Bibliothèque et Téléchargements.
 
-## Ce qui est fait
-- Le `index.html` reprend le prototype original. Les seules insertions sont les métadonnées PWA et l'enregistrement du service worker.
-- Le manifeste utilise des chemins relatifs (`./`) pour fonctionner à la racine ou dans un sous-dossier, notamment avec GitHub Pages.
-- Le service worker précache l'écran d'accueil, le manifeste et l'icône, puis utilise une stratégie réseau avec repli hors ligne pour les navigations.
-- L'icône SVG SONARY est conservée.
+## Limites du navigateur
+- Une PWA ne peut pas parcourir librement tout le stockage Android. L'utilisateur choisit les fichiers via le sélecteur système.
+- Les fichiers sont conservés dans le stockage privé de SONARY (IndexedDB), pas dans le dossier public « Downloads » d'Android.
+- La capacité disponible dépend du navigateur et de l'espace libre. Effacer les données du site ou désinstaller l'application peut supprimer les copies locales.
+- Le catalogue en ligne, la reconnaissance musicale et la synchronisation entre appareils ne sont pas connectés à un backend à ce stade.
 
-## Limites fonctionnelles à ce stade
-- Le prototype utilise des morceaux et des appareils fictifs ; il ne contient pas de catalogue musical réel.
-- `CONFIG.baseUrl` est vide dans le prototype. Les routes du contrat API ne sont donc pas connectées à un backend.
-- La lecture réelle de titres, la reconnaissance, les téléchargements, les favoris synchronisés et les playlists nécessitent les services décrits dans `docs/api-contract.yaml`.
-- Le mode hors ligne conserve le shell de l'application ; il ne télécharge pas les fichiers audio du catalogue.
-- Les commandes Media Session sont prises en charge par le navigateur quand il le permet. Les fonctions natives Android/iOS ne sont pas incluses dans une PWA.
+## Déploiement
+GitHub Pages publie la PWA depuis la racine du dépôt sur la branche principale. Après publication, ouvrir l'URL HTTPS puis choisir « Installer l'application » ou « Ajouter à l'écran d'accueil » dans le menu de Chrome.
 
-## Déploiement GitHub Pages
-Publier le contenu de cette branche depuis la racine du dépôt. Les chemins relatifs du manifeste et du service worker sont conçus pour une URL de projet du type `https://<compte>.github.io/sonary/`.
-
-Après activation de Pages, ouvrir l'URL HTTPS, attendre le chargement, puis utiliser le menu du navigateur **Installer l'application** ou **Ajouter à l'écran d'accueil** selon le navigateur.
-
-## Vérifications
-Le JavaScript du prototype et du service worker doit être vérifié avec `node --check`. Vérifier aussi que `manifest.webmanifest`, `sw.js` et `icons/icon.svg` répondent depuis l'URL HTTPS publiée. Le fonctionnement réel du service worker et l'installation doivent ensuite être confirmés sur un navigateur mobile.
+## Vérifications à effectuer
+Tester sur Android : importer un MP3, fermer complètement SONARY, couper Internet, rouvrir l'application, lire le morceau, puis supprimer la copie et vérifier que le fichier original est toujours présent.
