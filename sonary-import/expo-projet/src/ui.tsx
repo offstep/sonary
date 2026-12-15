@@ -66,7 +66,7 @@ export const Bar = ({ value, onSeek }: { value: number; onSeek?: (v: number) => 
 };
 
 function Mini() {
-  const { current, playing, position, set, skip } = useStore();
+  const { current, playing, position, duration, set, skip } = useStore();
   const t = current ? byId(current) : undefined;
   if (!t) return null;
   return (
@@ -77,7 +77,7 @@ function Mini() {
         <Icon name={playing ? 'pause' : 'play'} label="Lecture ou pause" onPress={() => set({ playing: !playing })} />
         <Icon name="play-skip-forward" label="Suivant" onPress={() => skip(1)} />
       </View>
-      <Bar value={position / t.duration} />
+      <Bar value={(duration || t.duration) > 0 ? Math.max(0, Math.min(1, position / (duration || t.duration))) : 0} />
     </Pressable>
   );
 }
