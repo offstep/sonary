@@ -41,7 +41,7 @@ export default function BeatTap() {
     <Chips items={['Facile', 'Moyen', 'Difficile']} value={level} onChange={v => !running && setLevel(v as Level)} />
     <View style={[s.card, { alignItems: 'center', padding: 24, gap: 12 }]}>
       <Text style={s.dim}>{running ? `Battement ${Math.min(20, beat + 1)}/20` : finished ? 'Session terminée' : 'Prêt ?'}</Text>
-      <Pressable onPress={tap} disabled={!running} style={{ width: 190, height: 190, borderRadius: 95, borderWidth: 10, borderColor: '#ffffff45', backgroundColor: running ? '#d5e5e1' : '#ffffff25', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: running ? '#0d3335' : '#fff', fontSize: 34, fontWeight: '900' }}>TAP</Text></Pressable>
+      <Pressable onPress={tap} disabled={!running} style={{ width: 190, height: 190, borderRadius: 95, borderWidth: 10, borderColor: '#ffffff45', backgroundColor: running ? (beat % 2 === 0 ? '#d5e5e1' : '#9bbab4') : '#ffffff25', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: running ? '#0d3335' : '#fff', fontSize: 34, fontWeight: '900' }}>TAP</Text></Pressable>
       <Text style={s.text}>{last}</Text><Text style={s.h2}>Score : {score}</Text>
       {!running && <Pressable onPress={start} style={{ padding: 14, backgroundColor: '#d5e5e1', borderRadius: 22 }}><Text style={{ color: '#0d3335', fontWeight: '700' }}>{finished ? 'Recommencer' : 'Démarrer'}</Text></Pressable>}
       {running && <Pressable onPress={stop}><Text style={s.dim}>Arrêter</Text></Pressable>}
