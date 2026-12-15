@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-export type ApiTrack = { id: string; title: string; artist: string; album: string; genre: string; duration: number; downloadable?: boolean; bpm?: number; date?: string; credits?: string; local?: boolean };
+export type ApiTrack = { id: string; title: string; artist: string; album: string; genre: string; duration: number; downloadable?: boolean; bpm?: number; date?: string; credits?: string; local?: boolean; localUri?: string; fileName?: string };
 export type Catalog = { tracks: ApiTrack[]; daily?: string; recommended?: string[]; trending?: string[]; discover?: Record<string, string[]>; moods?: Record<string, string[]>; mixes?: { name: string; ids: string[] }[] };
 export type LyricLine = { at: number; text: string; translation?: string };
 export type Device = { id: string; name: string; type: string; on: boolean; battery?: number | null; charging?: boolean; signal?: number | null; latency?: number | null; drops?: number; vol?: number; codec?: string };
