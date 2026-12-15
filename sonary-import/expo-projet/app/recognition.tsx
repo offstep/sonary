@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { C, Track, recognizer, useStore } from '../src/core';
+import { C, Track, useStore } from '../src/core';
 import { Screen, Cover, Chips, s } from '../src/ui';
 
 type Step = 'idle' | 'listening' | 'analyzing' | 'result' | 'none';
@@ -11,25 +11,15 @@ export default function Recognition() {
   const [step, setStep] = useState<Step>('idle');
   const [track, setTrack] = useState<Track | null>(null);
   const wave = useRef(new Animated.Value(0)).current;
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const alive = useRef(true);
   const { play, toggle, favorites, playlist } = useStore();
   const busy = step === 'listening' || step === 'analyzing';
-  useEffect(() => { alive.current = true; return () => { alive.current = false; clearTimeout(timer.current); }; }, []);
   useEffect(() => {
     if (!busy) { wave.setValue(0); return; }
     const a = Animated.loop(Animated.timing(wave, { toValue: 1, duration: 1500, useNativeDriver: true }));
     a.start();
     return () => a.stop();
   }, [busy]);
-  const start = () => {
-    setStep('listening');
-    timer.current = setTimeout(async () => {
-      setStep('analyzing');
-      const r = await recognizer.recognize();
-      if (alive.current) { setTrack(r); setStep(r ? 'result' : 'none'); }
-    }, 2500);
-  };
+  const start = () => { setTrack(null); setStep('none'); };
   return (
     <Screen title="Reconnaître" back>
       <View style={{ height: 300, alignItems: 'center', justifyContent: 'center' }}>
