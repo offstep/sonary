@@ -23,7 +23,8 @@ export default function Library() {
       const result = await importAudioFromDevice();
       if (result.cancelled) return;
       if (result.tracks.length) {
-        const combined = [...result.tracks, ...TRACKS];
+        const fallbackColors: [string, string] = TRACKS[0]?.colors ?? ['#252525', '#454545'];
+        const combined = [...result.tracks.map(t => ({ ...t, colors: fallbackColors })), ...TRACKS];
         TRACKS.splice(0, TRACKS.length, ...combined);
         CATALOG.tracks = TRACKS;
         useStore.getState().set({ queue: TRACKS.map(t => t.id) });
