@@ -1,9 +1,8 @@
 import { Tabs, router } from 'expo-router';
 import { View, Text, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { C } from '../../src/core';
 
-const tabs = [['index', 'Accueil', 'home-outline'], ['search', 'Recherche', 'search-outline'], ['discover', 'Découvrir', 'compass-outline'], ['library', 'Bibliothèque', 'library-outline'], ['profile', 'Profil', 'person-outline']] as const;
+const tabs = [['index', 'Accueil', 'home-outline'], ['search', 'Recherche', 'search-outline'], ['library', 'Bibliothèque', 'library-outline'], ['profile', 'Profil', 'person-outline']] as const;
 
 export default function Layout() {
   return (
@@ -13,9 +12,8 @@ export default function Layout() {
           const item = tabs.find(t => t[0] === route.name);
           if (!item) return null;
           const focused = state.index === index;
-          const onPress = () => navigation.navigate(route.name);
           return (
-            <Pressable key={route.key} onPress={onPress} accessibilityRole="button" accessibilityState={focused ? { selected: true } : {}} style={{ flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 22, backgroundColor: focused ? '#ffffff20' : 'transparent' }}>
+            <Pressable key={route.key} onPress={() => navigation.navigate(route.name)} accessibilityRole="button" accessibilityState={focused ? { selected: true } : {}} style={{ flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 22, backgroundColor: focused ? '#ffffff20' : 'transparent' }}>
               <Ionicons name={item[2]} size={21} color={focused ? '#fff' : '#b9cfcb'} />
               <Text style={{ color: focused ? '#fff' : '#b9cfcb', fontSize: 9, fontWeight: focused ? '700' : '500' }}>{item[1]}</Text>
               {focused && <View style={{ width: 15, height: 3, borderRadius: 2, backgroundColor: '#fff' }} />}
@@ -27,7 +25,11 @@ export default function Layout() {
         </Pressable>
       </View>
     )}}>
-      {tabs.map(([name, title]) => <Tabs.Screen key={name} name={name} options={{ title }} />)}
+      <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
+      <Tabs.Screen name="search" options={{ title: 'Recherche' }} />
+      <Tabs.Screen name="discover" options={{ title: 'Découvrir', href: null }} />
+      <Tabs.Screen name="library" options={{ title: 'Bibliothèque' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profil' }} />
     </Tabs>
   );
 }
