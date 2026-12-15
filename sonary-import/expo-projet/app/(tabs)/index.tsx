@@ -67,6 +67,7 @@ export default function Home() {
       )}
       <Shelf title="Récemment écoutés" tracks={recent.map(byId).filter(Boolean)} />
       <Shelf title="Albums recommandés" tracks={pick(CATALOG.recommended)} />
+      <Feature icon="albums-outline" title="Studio" subtitle="Préparer un arrangement avec vos fichiers locaux" onPress={() => router.push('/studio')} />
       <Feature icon="game-controller-outline" title="PLAY · Blind Test & Beat Tap" subtitle="Jouer avec les morceaux de votre bibliothèque" onPress={() => router.push('/play')} />
       <Feature icon="disc-outline" title="DJ automatique" subtitle="Créer une file d’écoute personnalisée" onPress={() => router.push('/dj')} />
       <Feature icon="color-palette-outline" title="Ambiances musicales" subtitle="Écouter selon votre humeur" onPress={() => router.push('/mood')} />
