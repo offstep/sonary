@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Text, Pressable, ActivityIndicator, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { TRACKS, Track, useStore, C, CATALOG } from '../../src/core';
+import { TRACKS, Track, useStore, CATALOG } from '../../src/core';
 import { importAudioFromDevice } from '../../src/services/device-imports';
 import { Screen, Row, Chips, s } from '../../src/ui';
 
