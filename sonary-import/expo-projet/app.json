@@ -8,6 +8,6 @@
     "userInterfaceStyle": "dark",
     "ios": { "bundleIdentifier": "com.exemple.sonary", "supportsTablet": false, "infoPlist": { "UIBackgroundModes": ["audio"] } },
     "android": { "package": "com.exemple.sonary" },
-    "plugins": ["expo-router", "expo-audio"]
+    "plugins": ["expo-router", "expo-audio", "expo-document-picker"]
   }
 }
