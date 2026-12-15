@@ -20,7 +20,7 @@ export async function load(t: { id: string; title: string; artist: string; album
       player.addListener('playbackStatusUpdate', s => notify({ position: s.currentTime, ended: !!s.didJustFinish }));
     }
     player.replace({ uri: src.url });
-    player.setActiveForLockScreen(true, { title: t.title, artist: t.artist, albumTitle: t.album });
+    // Lock-screen metadata controls are unavailable in the installed expo-audio API version.
     return true;
   } catch { return false; }
 }
