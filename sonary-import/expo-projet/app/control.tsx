@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { C, byId, fmt, useStore } from '../src/core';
 import { Screen, Bar, Icon, Cover, s } from '../src/ui';
@@ -34,6 +34,7 @@ export default function Control() {
       ) : <Text style={s.dim}>Aucun morceau sélectionné. Importez des fichiers audio dans votre bibliothèque.</Text>}
       <Text style={s.h2}>Volume</Text>
       <Bar value={st.volume} onSeek={volume => st.set({ volume })} />
+      <Pressable onPress={() => router.push('/lock')} style={s.card}><Text style={s.text}>Aperçu écran verrouillé</Text><Text style={s.dim}>Prévisualiser les commandes de lecture</Text></Pressable>
       <View style={[s.row, { justifyContent: 'space-around' }]}>
         <Icon name="shuffle" label="Aléatoire" color={st.shuffle ? C.violet : C.dim} onPress={() => st.set({ shuffle: !st.shuffle })} />
         <Icon name="repeat" label="Répéter ce morceau" color={st.repeat ? C.violet : C.dim} onPress={() => st.set({ repeat: !st.repeat })} />
