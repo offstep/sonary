@@ -67,7 +67,8 @@ export const Bar = ({ value, onSeek }: { value: number; onSeek?: (v: number) => 
 
 function Mini() {
   const { current, playing, position, set, skip } = useStore();
-  const t = byId(current);
+  const t = current ? byId(current) : undefined;
+  if (!t) return null;
   return (
     <Pressable onPress={() => router.push('/player')} style={[s.card, { margin: 10, padding: 8 }]}>
       <View style={s.row}>
