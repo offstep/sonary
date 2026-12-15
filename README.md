@@ -55,7 +55,7 @@ Get the publishable key from the SONARY project's **Connect** dialog or **Settin
 
 ## Database
 
-The initial migration is in `supabase/migrations/`. It creates 15 application tables, indexes, ownership policies and account-creation triggers. All 15 public tables have Row Level Security enabled. The database stores metadata only: offline audio files remain in the app's private device sandbox.
+Migrations are in `supabase/migrations/`. They create 15 application tables, indexes, ownership policies and account-creation triggers. All 15 public tables have Row Level Security enabled. Listening history uses a per-playback session ID and an atomic progress RPC so repeated progress updates are idempotent. The database stores metadata only: offline audio files remain in the app's private device sandbox.
 
 ## Security and product constraints
 
