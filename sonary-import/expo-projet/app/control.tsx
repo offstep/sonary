@@ -14,7 +14,7 @@ const DeviceCard = ({ d, active, onPress }: { d: Device; active: boolean; onPres
 
 export default function Control() {
   const st = useStore();
-  const t = byId(st.current);
+  const t = st.current ? byId(st.current) : undefined;\n  const duration = st.duration || t?.duration || 0;
   const out = st.devices.find(d => d.id === st.outId);
   return (
     <Screen title="Contrôle audio" back>
@@ -30,8 +30,8 @@ export default function Control() {
       {t && (
         <View style={s.card}>
           <View style={s.row}><Cover track={t} size={56} /><View style={{ flex: 1 }}><Text style={s.text}>{t.title}</Text><Text style={s.dim}>{t.artist}</Text></View></View>
-          <Bar value={st.position / t.duration} onSeek={v => st.seek(Math.floor(v * (t.duration - 1)))} />
-          <View style={[s.row, { justifyContent: 'space-between' }]}><Text style={s.dim}>{fmt(st.position)}</Text><Text style={s.dim}>-{fmt(t.duration - st.position)}</Text></View>
+          <Bar value={duration > 0 ? Math.max(0, Math.min(1, st.position / duration)) : 0} onSeek={v => duration > 0 && st.seek(v * duration)} />
+          <View style={[s.row, { justifyContent: 'space-between' }]}><Text style={s.dim}>{fmt(st.position)}</Text><Text style={s.dim}>-{fmt(Math.max(0, duration - st.position))}</Text></View>
           <View style={[s.row, { justifyContent: 'center', gap: 24 }]}>
             <Icon name="play-skip-back" label="Précédent" onPress={() => st.skip(-1)} />
             <Icon name={st.playing ? 'pause-circle' : 'play-circle'} label="Lecture ou pause" size={56} onPress={() => st.set({ playing: !st.playing })} />
@@ -44,7 +44,7 @@ export default function Control() {
         <Icon name="repeat" label="Répéter" color={st.repeat ? '#fff' : C.dim} onPress={() => st.set({ repeat: !st.repeat })} />
         <Icon name="text" label="Paroles" onPress={() => router.push('/lyrics')} />
       </View>
-      <Text style={s.dim}>{st.real ? 'Lecture réelle' : 'Lecture simulée : aucune source audio pour ce morceau.'}</Text>
+      <Text style={s.dim}>{st.real ? 'Lecture réelle' : 'Aucune source audio en ligne configurée pour ce morceau.'}</Text>
     </Screen>
   );
 }
