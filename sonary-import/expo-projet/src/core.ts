@@ -13,11 +13,9 @@ export const byId = (id: string) => TRACKS.find(x => x.id === id)!;
 export const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const score = (d: Device) => (d.on && d.latency != null ? Math.max(0, Math.round(100 - d.latency / 10 - (d.drops ?? 0) * 12 - (d.signal == null ? 0 : (100 - d.signal) * 0.3))) : null); // estimation Sonary, pas une mesure officielle
 
-const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
-let tries = 0;
-// Simulés pour l'instant : routes /search et /recognition à brancher (voir docs/api-contract.yaml)
-export const searcher = { async search(q: string) { await wait(500); if (q.toLowerCase() === 'erreur') throw new Error('réseau'); return TRACKS.filter(x => `${x.title} ${x.artist} ${x.album}`.toLowerCase().includes(q.toLowerCase())); } };
-export const recognizer = { async recognize() { await wait(1500); return ++tries % 3 === 0 ? null : TRACKS[tries % TRACKS.length]; } };
+export const searcher = { search: (query: string) => api.searchTracks(query) };
+// La reconnaissance audio reste désactivée tant qu'un fournisseur dédié n'est pas configuré.
+export const recognizer = { async recognize() { return null; } };
 
 type Dl = { progress: number; error?: boolean };
 type State = {
@@ -50,11 +48,13 @@ export const useStore = create<State>((set, get) => ({
   },
   set: p => set(p),
   play: id => {
+    if (!TRACKS.some(track => track.id === id)) return;
     set(s => ({ current: id, position: 0, playing: true, real: false, plays: { ...s.plays, [id]: (s.plays[id] ?? 0) + 1 }, recent: [id, ...s.recent.filter(x => x !== id)].slice(0, 6) }));
     audio.load(byId(id)).then(real => { if (get().current === id) { set({ real }); if (real && get().playing) audio.setPlaying(true); } });
   },
   skip: d => {
     const { queue, current, shuffle, play } = get();
+    if (queue.length === 0) return;
     const others = queue.filter(x => x !== current);
     play(shuffle && others.length ? others[Math.floor(Math.random() * others.length)] : queue[(queue.indexOf(current) + d + queue.length) % queue.length]);
   },
@@ -71,7 +71,7 @@ export const useStore = create<State>((set, get) => ({
   tick: () => {
     const s = get();
     set({ downloads: Object.fromEntries(Object.entries(s.downloads).map(([k, d]) => [k, d.error ? d : { progress: Math.min(1, d.progress + 0.08) }])) });
-    if (!s.playing || s.real || !s.current) return;
+    if (!s.playing || s.real || !s.current || !byId(s.current)) return;
     if (s.position + 1 < byId(s.current).duration) set({ position: s.position + 1 });
     else if (s.repeat) set({ position: 0 }); else s.skip(1);
   },
