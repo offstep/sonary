@@ -7,6 +7,9 @@ on:
     paths:
       - "sonary-import/expo-projet/**"
       - ".github/workflows/build-android-apk.yml"
+  pull_request:
+    paths:
+      - "sonary-import/expo-projet/**"
 
 permissions:
   contents: read
