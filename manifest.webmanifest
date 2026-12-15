@@ -1,18 +1,18 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "SONARY",
   "short_name": "SONARY",
   "description": "Le rap français, rien que lui.",
   "lang": "fr",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#24494b",
   "theme_color": "#24494b",
   "icons": [
     {
-      "src": "/icons/icon.svg",
+      "src": "./icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
