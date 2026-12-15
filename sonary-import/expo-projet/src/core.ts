@@ -84,8 +84,6 @@ export const useStore = create<State>((set, get) => ({
   tick: () => {
     const s = get();
     set({ downloads: Object.fromEntries(Object.entries(s.downloads).map(([k, d]) => [k, d.error ? d : { progress: Math.min(1, d.progress + 0.08) }])) });
-    if (!s.playing || s.real || !s.current || !byId(s.current)) return;
-    if (s.position + 1 < byId(s.current).duration) set({ position: s.position + 1 });
-    else if (s.repeat) set({ position: 0 }); else s.skip(1);
+    // Never simulate elapsed listening time: progress advances only from a real audio source.
   },
 }));
