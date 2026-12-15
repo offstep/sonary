@@ -53,6 +53,7 @@ export default function Home() {
         <Ionicons name="pulse" size={54} color="#0d3335" />
       </Pressable>
       <Text style={[s.dim, { textAlign: 'center', marginTop: -4 }]}>Reconnaître une musique</Text>
+      <Feature icon="compass-outline" title="Découvrir" subtitle="Explorer les nouveautés et tendances" onPress={() => router.push('/(tabs)/discover')} />
       <Feature icon="sparkles" title="Sonary AI" subtitle="Suggestions et mix personnalisés" onPress={() => router.push('/ai')} />
       {daily && (
         <View style={{ gap: 10 }}>
