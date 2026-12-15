@@ -86,18 +86,19 @@ function Mini() {
 }
 
 export const Screen = ({ title, back, children }: { title: string; back?: boolean; children: ReactNode }) => (
-  <LinearGradient colors={['#6b8785', '#24494b', '#0d2e30']} locations={[0, 0.52, 1]} style={{ flex: 1 }}>
+  <LinearGradient colors={['#6b8785', '#24494b', '#647f7d']} locations={[0, 0.48, 1]} style={{ flex: 1 }}>
     <SafeAreaView edges={back ? ['top', 'bottom'] : ['top']} style={{ flex: 1 }}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: 18, gap: 14 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 5 }}>
-          {back ? <Icon name="chevron-back" label="Retour" onPress={() => router.back()} /> : (
-            <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 5, elevation: 3 }}>
-              <View style={{ width: 4, height: 12, borderRadius: 3, backgroundColor: '#0d3335' }} /><View style={{ width: 4, height: 23, borderRadius: 3, backgroundColor: '#0d3335' }} /><View style={{ width: 4, height: 12, borderRadius: 3, backgroundColor: '#0d3335' }} />
-            </View>
-          )}
-          <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700', letterSpacing: 0.6, flex: 1 }}>SONARY</Text>
-          {!back && <Icon name="person-circle-outline" label="Profil" onPress={() => router.push('/(tabs)/profile')} />}
-        </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 7, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: '#ffffff30', backgroundColor: '#1d4446d9' }}>
+        {back ? <Icon name="chevron-back" label="Retour" onPress={() => router.back()} /> : (
+          <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 5, elevation: 3 }}>
+            <View style={{ width: 4, height: 12, borderRadius: 3, backgroundColor: '#0d3335' }} /><View style={{ width: 4, height: 23, borderRadius: 3, backgroundColor: '#0d3335' }} /><View style={{ width: 4, height: 12, borderRadius: 3, backgroundColor: '#0d3335' }} />
+          </View>
+        )}
+        <View style={{ flex: 1, gap: 1 }}><Text style={{ color: '#fff', fontSize: 17, fontWeight: '700', letterSpacing: 0.6 }}>SONARY</Text><Text style={{ color: '#dce7e5', fontSize: 10 }}>{title}</Text></View>
+        <Icon name="options-outline" label="Contrôle audio" onPress={() => router.push('/control')} />
+        {!back && <Icon name="person-circle-outline" label="Profil" onPress={() => router.push('/(tabs)/profile')} />}
+      </View>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 18, gap: 14 }}>
         <Text style={s.h1}>{title}</Text>
         {children}
       </ScrollView>
