@@ -22,7 +22,7 @@ jobs:
         working-directory: sonary-import/expo-projet
     env:
       EXPO_PUBLIC_SUPABASE_URL: https://umffmishxoiqxqvinlyp.supabase.co
-      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_QkYmoof4WZVqptmQal_FZg_p6T6FphU
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
