@@ -25,7 +25,7 @@ export default function BlindTest() {
     if (level === 'Moyen') return game.target.genre + ' · ' + game.target.album;
     return game.target.genre + ' · le titre commence par « ' + game.target.title.slice(0, 1) + ' »';
   }, [game, level]);
-  const start = () => { setScore(0); setRound(1); setAnswer(null); setGame(makeRound(level)); };
+  const start = () => { if (TRACKS.length < 2) return; setScore(0); setRound(1); setAnswer(null); setGame(makeRound(level)); };
   const choose = (id: string) => {
     if (!game || answer) return;
     setAnswer(id);
@@ -39,7 +39,7 @@ export default function BlindTest() {
     {round === 0 && <>
       <View style={s.card}><Text style={s.text}>5 manches · 10 points par bonne réponse</Text><Text style={s.dim}>Le jeu utilise les morceaux de votre catalogue et des indices. Aucun extrait protégé n'est diffusé automatiquement.</Text></View>
       <Chips items={['Facile', 'Moyen', 'Difficile']} value={level} onChange={v => setLevel(v as Level)} />
-      <Pressable onPress={start} style={{ padding: 15, borderRadius: 22, backgroundColor: '#d5e5e1', alignItems: 'center' }}><Text style={{ color: '#0d3335', fontWeight: '700' }}>Commencer</Text></Pressable>
+      <Pressable disabled={TRACKS.length < 2} onPress={start} style={{ padding: 15, borderRadius: 22, backgroundColor: '#d5e5e1', alignItems: 'center', opacity: TRACKS.length < 2 ? 0.5 : 1 }}><Text style={{ color: '#0d3335', fontWeight: '700' }}>Commencer</Text></Pressable>
     </>}
     {round > 0 && round <= 5 && game && <>
       <Text style={s.dim}>Manche {round}/5 · {score} points</Text>
