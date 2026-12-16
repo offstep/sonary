@@ -21,3 +21,8 @@ GitHub Pages publie la PWA depuis la racine du dépôt sur la branche principale
 
 ## Vérifications à effectuer
 Tester sur Android : importer un MP3, fermer complètement SONARY, couper Internet, rouvrir l'application, lire le morceau, puis supprimer la copie et vérifier que le fichier original est toujours présent.
+
+## Gestion du stockage (mise à jour)
+- Affichage du volume des fichiers conservés par la bibliothèque et de l'estimation de quota du navigateur.
+- Vérification indicative de l'espace estimé avant chaque import, avec signalement des fichiers qui échouent au lieu de les ignorer silencieusement.
+- Demande au navigateur de conserver le stockage de l'origine lorsque cette API est disponible. Le navigateur reste décisionnaire et cette protection n'est pas garantie.
