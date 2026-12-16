@@ -1,4 +1,4 @@
-const CACHE_NAME = "sonary-pwa-v3";
+const CACHE_NAME = "sonary-pwa-v4";
 const BASE_URL = new URL("./", self.registration.scope);
 const CORE_FILES = [
   "./",
